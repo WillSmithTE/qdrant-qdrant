@@ -123,4 +123,16 @@ impl DiskUsageWatcher {
         };
         Ok(result)
     }
+
+    /// Check if the disk is full and handle the situation gracefully
+    pub async fn handle_out_of_disk(&self) -> CollectionResult<()> {
+        if let Some(is_full) = self.is_disk_full().await? {
+            if is_full {
+                return Err(CollectionError::service_error(
+                    "No space left on device: WAL buffer size exceeds available disk space".to_string(),
+                ));
+            }
+        }
+        Ok(())
+    }
 }
